@@ -1,0 +1,240 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidDateString(val) {
+      return val is string && val.size() == 10 && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidActivityCategory(cat) {
+      return cat is string && cat.size() >= 4 && cat.size() <= 16 && (
+        cat == 'games' || cat == 'tasks' || cat == 'watch' || cat == 'referrals' || cat == 'streaks'
+      );
+    }
+
+    function isValidClaimedLevels(levels) {
+      return levels is list && levels.size() <= 20 && (
+        levels.size() == 0 || (levels[0] is int && levels[0] >= 1 && levels[0] <= 20)
+      );
+    }
+
+    function isValidUserProgress(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'displayName',
+        'currentXP',
+        'tasksDone',
+        'streakDays',
+        'streakClaimedToday',
+        'xpEarnedToday',
+        'veEarnedToday',
+        'totalVEs',
+        'totalGems',
+        'bestGameScore',
+        'claimedLevelUps',
+        'lastActivityDate',
+        'createdAt',
+        'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid',
+        'displayName',
+        'currentXP',
+        'tasksDone',
+        'streakDays',
+        'streakClaimedToday',
+        'xpEarnedToday',
+        'veEarnedToday',
+        'totalVEs',
+        'totalGems',
+        'bestGameScore',
+        'claimedLevelUps',
+        'lastActivityDate',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') && data.uid == userId &&
+      data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 40 &&
+      data.currentXP is int && data.currentXP >= 0 && data.currentXP <= 10000000 &&
+      data.tasksDone is int && data.tasksDone >= 0 && data.tasksDone <= 100 &&
+      data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000 &&
+      data.streakClaimedToday is bool &&
+      data.xpEarnedToday is int && data.xpEarnedToday >= 0 && data.xpEarnedToday <= 100000 &&
+      data.veEarnedToday is int && data.veEarnedToday >= 0 && data.veEarnedToday <= 100000 &&
+      data.totalVEs is int && data.totalVEs >= 0 && data.totalVEs <= 10000000 &&
+      data.totalGems is int && data.totalGems >= 0 && data.totalGems <= 1000000 &&
+      data.bestGameScore is int && data.bestGameScore >= 0 && data.bestGameScore <= 100000 &&
+      isValidClaimedLevels(data.claimedLevelUps) &&
+      isValidDateString(data.lastActivityDate) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'email',
+        'referralCode',
+        'referredBy',
+        'createdAt',
+        'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid',
+        'email',
+        'referralCode',
+        'referredBy',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') && data.uid == userId &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+      data.referralCode is string && data.referralCode.size() >= 4 && data.referralCode.size() <= 32 && data.referralCode.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.referredBy is string && data.referredBy.size() <= 32 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidUserXPActivity(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'title',
+        'category',
+        'xpAmount',
+        'veAmount',
+        'timestampLabel',
+        'createdAt'
+      ]) && data.keys().hasOnly([
+        'uid',
+        'title',
+        'category',
+        'xpAmount',
+        'veAmount',
+        'timestampLabel',
+        'createdAt'
+      ]) &&
+      data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') && data.uid == userId &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+      isValidActivityCategory(data.category) &&
+      data.xpAmount is int && data.xpAmount >= 0 && data.xpAmount <= 50000 &&
+      data.veAmount is int && data.veAmount >= 0 && data.veAmount <= 50000 &&
+      data.timestampLabel is string && data.timestampLabel.size() >= 1 && data.timestampLabel.size() <= 40 &&
+      data.createdAt is timestamp;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId)) &&
+        get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+    }
+
+    // 1. User Progression Root Document
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId) && resource.data.uid == request.auth.uid;
+      allow list: if false;
+
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProgress(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProgress(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action: Update Display Name
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']) ||
+          // Action: Update XP / Rewards / Game Stats / Daily Reset
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'currentXP',
+            'tasksDone',
+            'streakDays',
+            'streakClaimedToday',
+            'xpEarnedToday',
+            'veEarnedToday',
+            'totalVEs',
+            'totalGems',
+            'bestGameScore',
+            'claimedLevelUps',
+            'lastActivityDate',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+
+      // 2. Private PII Subcollection (Email & Referral Metadata)
+      match /private/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && docId == 'info' && isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow list: if false;
+
+        allow create: if isValidId(userId) &&
+          isValidId(docId) &&
+          docId == 'info' &&
+          isOwner(userId) &&
+          isValidUserPrivateInfo(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+
+        allow update: if isValidId(userId) &&
+          isValidId(docId) &&
+          docId == 'info' &&
+          isOwner(userId) &&
+          isValidUserPrivateInfo(incoming(), userId) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt']) &&
+          parentUserExists(userId);
+
+        allow delete: if false;
+      }
+
+      // 3. XP Activity Subcollection
+      match /activities/{activityId} {
+        allow get: if isValidId(userId) && isValidId(activityId) && isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+
+        allow create: if isValidId(userId) &&
+          isValidId(activityId) &&
+          isOwner(userId) &&
+          isValidUserXPActivity(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          parentUserExists(userId);
+
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(activityId) && isOwner(userId) && resource.data.uid == request.auth.uid;
+      }
+    }
+  }
+}

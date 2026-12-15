@@ -1,0 +1,146 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-canvas: #161827;
+    --bg-surface: #1d2033;
+    --bg-surface-elevated: #23273e;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-gold: rgba(232, 185, 84, 0.32);
+    --gold-primary: #e8b954;
+    --gold-bright: #f8d47c;
+    --gold-deep: #b88428;
+    --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html {
+    background-color: #161827;
+    color: #f1f5f9;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #161827;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fintech surface cards: single-elevation depth */
+.veloop-card {
+  background: linear-gradient(155deg, rgba(31, 35, 56, 0.88) 0%, rgba(22, 25, 42, 0.94) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+}
+
+.veloop-card-gold {
+  background: linear-gradient(155deg, rgba(42, 36, 32, 0.82) 0%, rgba(25, 26, 42, 0.94) 100%);
+  border: 1px solid rgba(232, 185, 84, 0.28);
+  backdrop-filter: blur(14px);
+}
+
+.veloop-gold-btn {
+  background: linear-gradient(180deg, #f6d57a 0%, #d49b35 100%);
+  color: #161827;
+  box-shadow: 0 6px 20px -4px rgba(212, 155, 53, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.veloop-gold-btn:hover {
+  background: linear-gradient(180deg, #fae094 0%, #dfaa44 100%);
+}
+
+.veloop-gold-btn:active {
+  transform: translateY(1px);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #161827;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(232, 185, 84, 0.45);
+}
+
+/* Subtle shimmer animation for XP progress bar */
+@keyframes shimmerSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.xp-shimmer {
+  animation: shimmerSlide 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* Slow ambient constellation drift */
+@keyframes ambientFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+.ambient-float {
+  animation: ambientFloat 9s ease-in-out infinite;
+}
+
+@keyframes skeletonSweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.06) 20%,
+    rgba(248, 212, 124, 0.16) 50%,
+    rgba(255, 255, 255, 0.06) 80%
+  );
+  background-size: 200% 100%;
+  animation: skeletonSweep 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-shimmer,
+  .ambient-float,
+  .skeleton-shimmer {
+    animation: none !important;
+  }
+}

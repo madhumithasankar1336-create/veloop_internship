@@ -1,0 +1,54 @@
+.arenaSurface {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(124, 58, 237, 0.22), transparent 55%),
+    radial-gradient(circle at 50% 82%, rgba(232, 185, 84, 0.16), transparent 60%),
+    linear-gradient(180deg, #121526 0%, #191d33 55%, #131624 100%);
+  border: 1px solid rgba(232, 185, 84, 0.28);
+  touch-action: none;
+  user-select: none;
+}
+
+.arenaGrid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(circle at center, black 35%, transparent 90%);
+}
+
+@keyframes floatFadeUp {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -36px) scale(1.08);
+  }
+}
+
+.catchPopup {
+  position: absolute;
+  pointer-events: none;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+  animation: floatFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.basketGlow {
+  filter: drop-shadow(0 8px 18px rgba(232, 185, 84, 0.38));
+  transition: filter 180ms ease;
+}
+
+.basketBoosted {
+  filter: drop-shadow(0 0 22px rgba(250, 204, 21, 0.72));
+}

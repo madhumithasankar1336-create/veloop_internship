@@ -1,0 +1,225 @@
+{
+  "entities": {
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Authenticated VELOOP member progression, level XP, virtual currency balances, daily boost metrics, and unlocked milestone tiers.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the account owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Member display name or VeLooper handle.",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "currentXP": {
+          "type": "number",
+          "description": "Total accumulated progression XP."
+        },
+        "tasksDone": {
+          "type": "number",
+          "description": "Daily missions completed count."
+        },
+        "streakDays": {
+          "type": "number",
+          "description": "Consecutive engagement streak days."
+        },
+        "streakClaimedToday": {
+          "type": "boolean",
+          "description": "Whether today's streak bonus was claimed."
+        },
+        "xpEarnedToday": {
+          "type": "number",
+          "description": "XP earned in the current daily window."
+        },
+        "veEarnedToday": {
+          "type": "number",
+          "description": "VEs earned in the current daily window."
+        },
+        "totalVEs": {
+          "type": "number",
+          "description": "Total VE reward balance."
+        },
+        "totalGems": {
+          "type": "number",
+          "description": "Total Gem reward balance."
+        },
+        "bestGameScore": {
+          "type": "number",
+          "description": "Highest XP Catcher mini-game score."
+        },
+        "claimedLevelUps": {
+          "type": "array",
+          "description": "List of level numbers already claimed by the user."
+        },
+        "lastActivityDate": {
+          "type": "string",
+          "description": "ISO calendar date (YYYY-MM-DD) for daily counter tracking.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when progress was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "currentXP",
+        "tasksDone",
+        "streakDays",
+        "streakClaimedToday",
+        "xpEarnedToday",
+        "veEarnedToday",
+        "totalVEs",
+        "totalGems",
+        "bestGameScore",
+        "claimedLevelUps",
+        "lastActivityDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated private account metadata (email and referral identifiers) accessible strictly to the account owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the account owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address.",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "referralCode": {
+          "type": "string",
+          "description": "Unique referral code assigned to this member.",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "referredBy": {
+          "type": "string",
+          "description": "Optional referral code used at account creation.",
+          "minLength": 0,
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when private profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when private profile was updated."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "referralCode",
+        "referredBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserXPActivity": {
+      "title": "UserXPActivity",
+      "description": "Individual XP and VE earning event logged in the user's activity subcollection.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the account owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-readable name of the completed earning action.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": ["games", "tasks", "watch", "referrals", "streaks"],
+          "description": "Activity source category.",
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "xpAmount": {
+          "type": "number",
+          "description": "XP awarded for this event."
+        },
+        "veAmount": {
+          "type": "number",
+          "description": "VEs awarded for this event."
+        },
+        "timestampLabel": {
+          "type": "string",
+          "description": "Formatted display timestamp label.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the activity was recorded."
+        }
+      },
+      "required": [
+        "uid",
+        "title",
+        "category",
+        "xpAmount",
+        "veAmount",
+        "timestampLabel",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProgress"
+      },
+      "description": "Root user progression document containing non-PII XP, level, currency, and streak state."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": {
+        "$ref": "#/entities/UserPrivateInfo"
+      },
+      "description": "Private PII subcollection storing email and referral metadata restricted to the verified owner."
+    },
+    "/users/{userId}/activities/{activityId}": {
+      "schema": {
+        "$ref": "#/entities/UserXPActivity"
+      },
+      "description": "Per-user XP earning history subcollection."
+    }
+  }
+}
